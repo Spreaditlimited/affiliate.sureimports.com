@@ -1,3 +1,4 @@
+import { validPublicName } from '@/lib/security/publicFormPolicy';
 import { Prisma } from '@prisma/client';
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
@@ -13,8 +14,8 @@ import { isCountry } from '@/lib/data/countries';
 import { CommercialMembershipConflict, reserveAffiliateMembership } from '@/lib/partners/membership';
 
 const schema = z.object({
-  firstName: z.string().trim().min(2).max(60),
-  lastName: z.string().trim().min(2).max(60),
+  firstName: z.string().trim().min(2).max(60).refine(value => validPublicName(value, true), 'Enter a name without links.'),
+  lastName: z.string().trim().min(2).max(60).refine(value => validPublicName(value, true), 'Enter a name without links.'),
   email: z.string().trim().email().max(254),
   phone: z.string().trim().min(7).max(24).regex(/^[+()\d\s-]+$/),
   country: z.string().trim().min(2).max(100).refine(isCountry, 'Select a valid country.'),

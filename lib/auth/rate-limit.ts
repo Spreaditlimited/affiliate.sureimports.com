@@ -25,22 +25,24 @@ export async function rateLimit(key: string, action: string, maximum = 5, window
   const keyHash = rateLimitKey(key, action);
   const now = new Date();
   const resetBefore = new Date(now.getTime() - windowMinutes * 60_000);
-  const existing = await prisma.affiliate_auth_limits.findUnique({ where: { keyHash_action: { keyHash, action } } });
-
-  if (!existing || existing.windowStarted < resetBefore) {
-    await prisma.affiliate_auth_limits.upsert({
-      where: { keyHash_action: { keyHash, action } },
-      create: { keyHash, action },
-      update: { count: 1, windowStarted: now, blockedUntil: null },
+  // MySQL serializes the upsert on the unique key; parallel requests cannot lose increments.
+  // Assignment order matters: compare the old window before changing windowStarted.
+  await prisma.$executeRaw`INSERT INTO affiliate_auth_limits
+    (keyHash, action, windowStarted, count, blockedUntil, updatedAt)
+    VALUES (${keyHash}, ${action}, ${now}, 1, NULL, ${now})
+    ON DUPLICATE KEY UPDATE
+      count = IF(windowStarted < ${resetBefore}, 1, count + 1),
+      blockedUntil = IF(windowStarted < ${resetBefore}, NULL, blockedUntil),
+      windowStarted = IF(windowStarted < ${resetBefore}, ${now}, windowStarted),
+      updatedAt = ${now}`;
+  const row = await prisma.affiliate_auth_limits.findUnique({ where: { keyHash_action: { keyHash, action } } });
+  if (!row || (row.blockedUntil && row.blockedUntil > now)) return false;
+  if (row.count > maximum) {
+    await prisma.affiliate_auth_limits.updateMany({
+      where: { keyHash, action, windowStarted: row.windowStarted },
+      data: { blockedUntil: new Date(row.windowStarted.getTime() + windowMinutes * 60_000) },
     });
-    return true;
+    return false;
   }
-
-  if (existing.blockedUntil && existing.blockedUntil > now) return false;
-  const nextCount = existing.count + 1;
-  await prisma.affiliate_auth_limits.update({
-    where: { id: existing.id },
-    data: { count: nextCount, blockedUntil: nextCount > maximum ? new Date(now.getTime() + windowMinutes * 60_000) : null },
-  });
-  return nextCount <= maximum;
+  return true;
 }

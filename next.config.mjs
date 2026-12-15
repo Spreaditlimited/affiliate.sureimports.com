@@ -4,6 +4,7 @@ const scriptPolicy = process.env.NODE_ENV === 'development'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingIncludes: { '/**': ['./certificates/mysql-ca.crt'] },
   poweredByHeader: false,
   // Allow physical-device testing against the development server on this LAN.
   allowedDevOrigins: ['192.168.1.173'],
