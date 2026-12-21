@@ -1,64 +1,404 @@
-import { SiteFooter } from './components/SiteFooter';
-import Link from 'next/link';
-import { SiteHeader } from './components/SiteHeader';
-import './landing.css';
+import Image from "next/image";
+import Link from "next/link";
+import { SiteFooter } from "./components/SiteFooter";
+import { SiteHeader } from "./components/SiteHeader";
+import { AffiliateGuides } from "./components/AffiliateGuides";
+import { EarningExplorer } from "./components/EarningExplorer";
+import "./landing.css";
 
-const services = [
-  ['01', 'Buy from Chinese websites', '2%', 'of eligible product cost', 'Earn on the product cost—not shipping, handling, or the total order value.'],
-  ['02', 'Supplier reports', '₦5,000', 'per eligible purchase', 'A fixed naira commission when your referral purchases a supplier report.'],
-  ['03', 'Phones, laptops, watches and tablets', '₦10,000', 'per eligible gadget', 'Earn for each eligible device in a paid retail order. Multiple gadgets count separately; accessories are excluded.'],
-  ['04', 'Supplier Intelligence', '10%', 'subscription and renewals', 'Recurring earnings while an eligible referred subscription remains active.'],
-  ['05', 'Supplier verification', '₦10,000', 'per eligible verification', 'Earn on the main service fee. Factory-visit transport is excluded.'],
-  ['06', 'Ship with Us', 'Per KG / CBM', 'eligible air and sea freight', 'Commission uses the final verified quantity on the paid shipping invoice.'],
-  ['07', 'LineScout sourcing', '10% / 2%', 'commitment fee / project payment', 'Earn on eligible sourcing commitment fees and product or project payments. Shipping follows the Ship with Us KG and CBM rates.'],
+const steps = [
+  [
+    "Make it yours",
+    "Create a free account and copy your referral link. Share it with people who need gadgets, sourcing or shipping.",
+  ],
+  [
+    "Let the purchase do the work",
+    "When an attributed customer completes an eligible payment, your commission is recorded with its rate and qualifying amount.",
+  ],
+  [
+    "Follow it through to payout",
+    "Track pending and available earnings, then request a payout to your verified payment account.",
+  ],
 ];
-
-const process = [
-  ['Attribution is recorded', 'A customer enters through your link or your business sends a request with its API key.'],
-  ['The eligible value is locked', 'The active service rule, currency, and final qualifying amount are recorded.'],
-  ['Payment confirms the earning', 'When Sure Imports confirms the customer payment, your commission enters review.'],
-  ['You receive your payout', 'Approved naira earnings go to your bank. Approved USD earnings go to PayPal.'],
+const faqs = [
+  [
+    "Who is the programme for?",
+    "Creators, consultants, community owners, businesses and individuals who can introduce customers to Sure Imports. You do not need to buy stock to refer someone.",
+  ],
+  [
+    "What happens after someone clicks my link?",
+    "The initial referral window lasts 30 days. A valid referral can become permanently connected when the customer creates or signs into an account. An existing owner is not replaced by a newer link. LineScout uses its dedicated referral link; API-created shipping requests have their own ownership records.",
+  ],
+  [
+    "Does every purchase qualify?",
+    "No. The customer, payment and service must meet the programme rules. Retail phones, laptops, watches and tablets earn ₦10,000 per eligible gadget; accessories do not. Gadget commissions apply to Nigeria retail purchases in NGN. A completed Pay Small Small purchase can qualify, but a deposit alone does not.",
+  ],
+  [
+    "Why might a commission stay pending after 14 days?",
+    "A refund, disputed payment, self-referral, ownership mismatch or unverifiable payment can hold an entry for investigation. The review period alone does not override these checks. Routine eligible commissions become available automatically.",
+  ],
+  [
+    "Can I receive a USD gadget commission?",
+    "No. Retail gadget commissions are paid in NGN only. Other supported services can earn USD under their own currency rules. Naira and dollar balances remain separate.",
+  ],
+  [
+    "Do I need a developer to start?",
+    "No. You can start with your personal referral link. A developer is needed only if your business wants to connect its website or app to the Ship with Us API.",
+  ],
 ];
-
-function CheckIcon() { return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-9" /></svg>; }
-function LinkIcon() { return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1" /></svg>; }
-function CodeIcon() { return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9-3 3 3 3M16 9l3 3-3 3M14 5l-4 14" /></svg>; }
-function JoinIcon() { return <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3.5" /><path d="M2.5 20c.4-4.1 2.3-6.2 5.5-6.2s5.1 2.1 5.5 6.2M18.5 7.5v7M15 11h7" /></svg>; }
-function OwnershipIcon() { return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5 14.5 9M7.2 16.8l-1.4 1.4a3.5 3.5 0 0 1-5-5l3.4-3.4a3.5 3.5 0 0 1 5 0M16.8 7.2l1.4-1.4a3.5 3.5 0 0 1 5 5l-3.4 3.4a3.5 3.5 0 0 1-5 0" /></svg>; }
-function WalletIcon() { return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h15.5A2.5 2.5 0 0 1 21 9v9.5A2.5 2.5 0 0 1 18.5 21h-13A2.5 2.5 0 0 1 3 18.5v-14A1.5 1.5 0 0 1 4.5 3H17v3.5M16 12h5v5h-5a2.5 2.5 0 0 1 0-5Z" /><circle cx="16.5" cy="14.5" r=".5" /></svg>; }
+function Arrow() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 12h14m-6-6 6 6-6 6" />
+    </svg>
+  );
+}
+function Check() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <path d="m4 10 4 4 8-9" />
+    </svg>
+  );
+}
 
 export default function AffiliateLandingPage() {
-  return <main className="affiliate-home">
-    <SiteHeader />
+  return (
+    <div className="affiliate-home">
+      <SiteHeader />
+      <main id="main-content">
+        <section className="ah-hero" aria-labelledby="affiliate-title">
+          <div className="site-container ah-hero-layout">
+            <div className="ah-hero-copy">
+              <p className="ah-kicker">
+                <i /> The Sure Imports affiliate programme
+              </p>
+              <h1 id="affiliate-title">
+                Good connections.
+                <br />
+                <span>Real earnings.</span>
+              </h1>
+              <p>
+                Introduce someone to their next gadget, a reliable sourcing
+                service or shipping from China. When their eligible purchase is
+                paid, you earn.
+              </p>
+              <div className="ah-actions">
+                <Link className="button button-primary" href="/sign-up">
+                  Become an affiliate <Arrow />
+                </Link>
+                <a className="ah-text-link" href="#ways-to-earn">
+                  Explore the commissions <span aria-hidden="true">↓</span>
+                </a>
+              </div>
+              <ul className="ah-hero-assurance">
+                <li>
+                  <Check />
+                  Free to join
+                </li>
+                <li>
+                  <Check />
+                  No stock to buy
+                </li>
+                <li>
+                  <Check />
+                  Track every earning
+                </li>
+              </ul>
+            </div>
+            <figure className="ah-connections">
+              <Image
+                src="/images/affiliate-connections-v1.webp"
+                width={960}
+                height={960}
+                alt=""
+                unoptimized
+                className="ah-connections-art"
+              />
+              <figcaption>
+                <span>Your connections.</span>
+                <i aria-hidden="true">+</i>
+                <span>Our expertise.</span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+        <section className="ah-proof" aria-label="About Sure Imports">
+          <div className="site-container">
+            <p>
+              Your introductions.
+              <br />
+              <strong>Our sourcing and shipping experience.</strong>
+            </p>
+            <div>
+              <strong>35,000+</strong>
+              <span>Registered users</span>
+            </div>
+            <div>
+              <strong>Since 2018</strong>
+              <span>Helping customers import</span>
+            </div>
+            <div>
+              <strong>Nigeria · UK · China</strong>
+              <span>A connected team</span>
+            </div>
+          </div>
+        </section>
 
-    <section className="ah-hero"><div className="ah-grid-lines" aria-hidden="true" /><div className="site-container ah-hero-layout">
-      <div className="ah-hero-copy"><p className="ah-kicker"><i /> Sure Imports Affiliate</p><h1>Recommend what works. <span>Earn when they buy.</span></h1><p>Recommend trusted sourcing and shipping services or connect your own business. Earn from every eligible customer payment you help create.</p><div className="ah-actions"><Link className="button button-primary" href="/sign-up">Create affiliate account</Link><a className="button button-secondary" href="#ways-to-earn">Explore earning options</a></div><div className="ah-hero-assurance" role="list"><div role="listitem"><i><JoinIcon /></i><span>Free to join</span></div><div role="listitem"><i><OwnershipIcon /></i><span>Permanent ownership</span></div><div role="listitem"><i><WalletIcon /></i><span>NGN and USD payouts</span></div></div></div>
-      <div className="ah-ledger-stage">
-        <div className="ah-ledger" aria-label="Affiliate earnings preview"><header><div><span>Affiliate workspace</span><strong>Commission ledger</strong></div><b><i /> Live tracking</b></header><div className="ah-ledger-balance"><span>Available earnings</span><strong>₦165,000</strong><small>Ready for bank payout</small></div><div className="ah-ledger-summary"><div><span>Owned referrals</span><b>48</b></div><div><span>Conversion rate</span><b>3.7%</b></div><div><span>USD balance</span><b>$72.00</b></div></div><div className="ah-ledger-activity"><p>Recent activity</p><article><i>SI</i><div><strong>Supplier Intelligence</strong><span>Renewal confirmed</span></div><b>+$24.00</b></article><article><i>GD</i><div><strong>Gadget purchase</strong><span>1 gadget · approved</span></div><b>+₦10,000</b></article><article><i>SW</i><div><strong>Ship with Us</strong><span>Invoice paid</span></div><b>Commission locked</b></article></div></div>
-        <div className="ah-floating-payment ah-floating-payment-paystack"><span>NGN</span><div><small>Payout processed</small><b>Paystack</b></div><CheckIcon /></div>
-        <div className="ah-floating-payment ah-floating-payment-paypal"><span>USD</span><div><small>Recurring commission</small><b>PayPal</b></div><strong>+$24</strong></div>
-      </div>
-    </div></section>
+        <section
+          className="ah-section ah-services-section"
+          id="ways-to-earn"
+          aria-labelledby="earning-title"
+        >
+          <div className="site-container">
+            <div className="ah-heading ah-heading-split">
+              <div>
+                <p className="ah-kicker">Ways to earn</p>
+                <h2 id="earning-title">
+                  Start with the people
+                  <br />
+                  you already know.
+                </h2>
+              </div>
+              <p>
+                A friend upgrading their phone. A business finding a supplier.
+                An importer moving goods. Choose an opportunity and see what it
+                earns.
+              </p>
+            </div>
+            <EarningExplorer />
+          </div>
+        </section>
 
-    <section className="ah-proof"><div className="site-container"><p>Built on real trade, <br />not empty clicks</p><div className="ah-proof-metrics"><article><strong>35,000+</strong><span>Registered users</span></article><article><strong>Since 2018</strong><span>Operating</span></article><article><strong>China → Africa</strong><span>Shipping specialists</span></article><article><strong>Transparent</strong><span>Commission records</span></article></div></div></section>
+        <section
+          className="ah-section ah-start-section"
+          id="how-it-works"
+          aria-labelledby="start-title"
+        >
+          <div className="site-container">
+            <div className="ah-heading ah-heading-split">
+              <div>
+                <p className="ah-kicker">Simple to start</p>
+                <h2 id="start-title">
+                  Share a useful link.
+                  <br />
+                  Build from there.
+                </h2>
+              </div>
+              <p>
+                You make the introduction. Sure Imports handles the customer's
+                order or service. Your dashboard keeps the referral and earnings
+                record.
+              </p>
+            </div>
+            <ol className="ah-start-steps">
+              {steps.map(([title, description], index) => (
+                <li key={title}>
+                  <span className="ah-step-number">0{index + 1}</span>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
 
-    <section className="ah-section" id="how-it-works"><div className="site-container"><div className="ah-heading ah-heading-split"><div><p className="ah-kicker">Choose how you refer</p><h2>One programme.<br />Two ways to earn.</h2></div><p>Share a personal referral link or connect an existing business platform. Both paths create clear, permanent ownership records.</p></div><div className="ah-entry-grid">
-      <article className="ah-entry"><header><i><LinkIcon /></i><span>For creators, consultants and individuals</span></header><h3>Share your referral link</h3><p>Send your unique link to people who need Sure Imports. Their eligible activity stays connected to your affiliate account.</p><ol><li><span>01</span>Copy your link</li><li><span>02</span>Recommend the right service</li><li><span>03</span>Track the result</li></ol><Link href="/sign-up">Start with a referral link</Link></article>
-      <article className="ah-entry ah-entry-api"><header><i><CodeIcon /></i><span>For platforms, agencies and digital products</span></header><h3>Connect your business</h3><p>Let your website or app send Ship with Us requests directly. Your customer avoids repeating a form, and every request retains your ownership.</p><ol><li><span>01</span>Create a secure API key</li><li><span>02</span>Send the customer request</li><li><span>03</span>Earn after eligible payment</li></ol><a href="#partner-api">See the business connection</a></article>
-    </div></div></section>
+        <section
+          className="ah-section ah-payout-section"
+          id="payouts"
+          aria-labelledby="payout-title"
+        >
+          <div className="site-container">
+            <div className="ah-heading ah-heading-split">
+              <div>
+                <p className="ah-kicker">From earning to getting paid</p>
+                <h2 id="payout-title">
+                  Know where your
+                  <br />
+                  commission stands.
+                </h2>
+              </div>
+              <p>
+                Pending, available, reserved and paid are separate stages. See
+                what you have earned and what you can request for payout.
+              </p>
+            </div>
+            <div className="ah-release-band">
+              <div className="ah-release-days">
+                <strong>14</strong>
+                <span>complete days</span>
+              </div>
+              <div>
+                <h3>Automatic availability. Clear checks.</h3>
+                <p>
+                  Eligible commissions become available after the review period
+                  and successful payment, referral and refund checks. Failed
+                  checks keep an entry pending for investigation.
+                </p>
+              </div>
+              <a
+                className="ah-text-link"
+                href="https://www.sureimports.com/blog/sure-imports-affiliate-payouts-review-periods-balances-withdrawals"
+              >
+                How it works <Arrow />
+              </a>
+            </div>
+            <div className="ah-payout-grid">
+              <article>
+                <span className="ah-currency">₦</span>
+                <div>
+                  <h3>Naira earnings</h3>
+                  <p>
+                    Request a payout to your verified Nigerian bank account
+                    through Paystack.
+                  </p>
+                  <small>
+                    All eligible retail gadget commissions are in NGN.
+                  </small>
+                </div>
+              </article>
+              <article>
+                <span className="ah-currency">$</span>
+                <div>
+                  <h3>Dollar earnings</h3>
+                  <p>
+                    Request eligible USD earnings to your verified PayPal email.
+                  </p>
+                  <small>
+                    For supported services. Separate from your NGN balance.
+                  </small>
+                </div>
+              </article>
+            </div>
+            <p className="ah-payout-note">
+              Becoming available does not send a transfer automatically. Request
+              your payout from the dashboard; applicable refund adjustments
+              still apply.
+            </p>
+          </div>
+        </section>
 
-    <section className="ah-section ah-services-section" id="ways-to-earn"><div className="site-container"><div className="ah-heading ah-services-heading"><div><p className="ah-kicker">Ways to earn</p><h2>Clear value for every qualified introduction.</h2></div><p>Every service follows a defined rule. You can see what qualifies, how the commission is calculated, and when it becomes available.</p></div><div className="ah-service-ledger">{services.map(([number, name, rate, basis, description]) => <article key={number}><span className="ah-service-number">{number}</span><div className="ah-service-name"><h3>{name}</h3><p>{description}</p></div><div className="ah-service-rate"><strong>{rate}</strong><span>{basis}</span></div></article>)}</div><p className="ah-rate-note">Rates shown are the current programme defaults. Eligibility follows the active configuration when the qualifying transaction is recorded.</p></div></section>
+        <section
+          className="ah-partner"
+          id="partner-api"
+          aria-labelledby="partner-title"
+        >
+          <div className="site-container ah-partner-layout">
+            <div>
+              <p className="ah-kicker">For businesses and platforms</p>
+              <h2 id="partner-title">
+                Make shipping part
+                <br />
+                of your own service.
+              </h2>
+              <p>
+                Already helping customers buy or move goods? Connect your
+                website or app to Ship with Us. Your business creates the
+                shipping request and retains its ownership.
+              </p>
+              <div className="ah-actions">
+                <Link className="button button-primary" href="/sign-up">
+                  Join as a business <Arrow />
+                </Link>
+                <a
+                  className="ah-text-link"
+                  href="https://www.sureimports.com/blog/sure-imports-shipping-affiliate-api-integration-guide-businesses"
+                >
+                  Read the API guide <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+            <div className="ah-business-flow">
+              <div>
+                <span>01</span>
+                <p>
+                  <strong>Your platform</strong>Send your customer's shipping
+                  request securely.
+                </p>
+              </div>
+              <div>
+                <span>02</span>
+                <p>
+                  <strong>Sure Imports</strong>Manage the shipment and confirm
+                  the paid invoice.
+                </p>
+              </div>
+              <div>
+                <span>03</span>
+                <p>
+                  <strong>Your affiliate account</strong>Track the request and
+                  its eligible shipping commission.
+                </p>
+              </div>
+              <p>
+                Air and sea shipping · Unique request references · Recorded
+                ownership
+              </p>
+            </div>
+          </div>
+        </section>
 
-    <section className="ah-section"><div className="site-container ah-process-layout"><div className="ah-process-intro"><p className="ah-kicker">Nothing disappears</p><h2>From introduction to payout, every step has a record.</h2><p>Your dashboard separates visits, expected commissions, approved earnings, available balances, and completed payouts.</p></div><div className="ah-process-list">{process.map(([title, description], index) => <article key={title}><span>0{index + 1}</span><div><h3>{title}</h3><p>{description}</p></div></article>)}</div></div></section>
+        <AffiliateGuides />
 
-    <section className="ah-partner" id="partner-api"><div className="site-container ah-partner-layout"><div className="ah-partner-copy"><p className="ah-kicker">Business Partner API</p><h2><span>Your customer starts with you.</span>{' '}<span>The opportunity stays yours.</span></h2><p>Your developer connects your website or app once. After that, your system can create owned Ship with Us requests directly on Sure Imports.</p><ul><li><CheckIcon /><span>A unique partner reference connects both systems.</span></li><li><CheckIcon /><span>Air and sea shipping requests are supported.</span></li><li><CheckIcon /><span>Invoice quantity, locked rate, earnings, review and payout remain visible.</span></li></ul><div className="ah-actions"><Link className="button button-primary" href="/sign-up">Get partner access</Link><Link className="button ah-dark-button" href="/sign-in">Open Developers</Link></div></div><div className="ah-api-console"><header><div><i /><i /><i /></div><span>POST /api/v1/shipping-requests</span><b>201</b></header><div className="ah-api-request"><span>Your application</span><code>externalReference: “ORDER-10482”</code><code>destinationCountry: “Nigeria”</code><code>shippingPlanId: “SEA_SHIPPING”</code></div><div className="ah-api-connection"><i /><span>Ownership recorded permanently</span><i /></div><div className="ah-api-response"><div><span>Sure Imports request</span><strong>SI-SHIP-8H2K</strong></div><b>Owned by your affiliate account</b></div></div></div></section>
+        <section
+          className="ah-section ah-faq"
+          id="questions"
+          aria-labelledby="questions-title"
+        >
+          <div className="site-container ah-faq-layout">
+            <div>
+              <p className="ah-kicker">Before you join</p>
+              <h2 id="questions-title">
+                A few things
+                <br />
+                worth knowing.
+              </h2>
+              <p>Need help with a specific referral or payment?</p>
+              <a
+                className="ah-text-link"
+                href="https://www.sureimports.com/contact-us#contact-options"
+              >
+                Talk to our team <Arrow />
+              </a>
+            </div>
+            <div className="ah-faq-list">
+              {faqs.map(([question, answer]) => (
+                <details key={question}>
+                  <summary>
+                    {question}
+                    <span aria-hidden="true">+</span>
+                  </summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
 
-    <section className="ah-section ah-payout-section" id="payouts"><div className="site-container"><div className="ah-heading ah-heading-split"><div><p className="ah-kicker">Paid in the original currency</p><h2>No forced conversion.<br />No blurred balances.</h2></div><p>The customer’s payment currency determines the commission currency and payout destination.</p></div><div className="ah-payout-grid"><article><span>₦</span><div><small>Naira service payments</small><h3>Earn and withdraw in NGN</h3><p>Verified Nigerian bank account payouts through Paystack.</p></div><b>Paystack</b></article><article><span>$</span><div><small>Foreign-currency service payments</small><h3>Earn and withdraw in USD</h3><p>International payouts to your verified PayPal email.</p></div><b>PayPal</b></article></div></div></section>
-
-    <section className="ah-section ah-faq" id="questions"><div className="site-container ah-faq-layout"><div><p className="ah-kicker">Questions, answered</p><h2>Know the rules before you share.</h2><p>Clear expectations create better referrals and fewer surprises.</p></div><div className="ah-faq-list"><details><summary>Who can join the affiliate programme?<span>+</span></summary><p>Individuals, creators, consultants, agencies, marketplaces, and other eligible businesses can create an account and recommend Sure Imports.</p></details><details><summary>Does every click earn a commission?<span>+</span></summary><p>No. A commission is recorded only when an attributed customer completes an eligible payment under the active programme rules.</p></details><details><summary>How much do gadget referrals earn?<span>+</span></summary><p>Earn ₦10,000 for each eligible retail phone, laptop, watch or tablet your referral buys. Three eligible gadgets in one paid order earn ₦30,000. Accessories are excluded. Commissions enter review after payment is confirmed. The new rate applies to new qualifying purchases; commissions already recorded keep their original amounts.</p></details><details><summary>Can my business create requests automatically?<span>+</span></summary><p>Yes. After joining, open Developers in your dashboard, create a secure API key, and give the downloadable Quickstart guide to your developer.</p></details><details><summary>Can I follow the customers or requests I introduced?<span>+</span></summary><p>Yes. Your dashboard shows privacy-safe progress without exposing addresses, documents, shipment contents, or payment evidence.</p></details><details><summary>How do payouts work?<span>+</span></summary><p>Naira commissions are paid to a verified Nigerian bank account through Paystack. USD commissions are paid to a verified PayPal email.</p></details></div></div></section>
-
-    <section className="ah-final"><div className="site-container ah-final-layout"><div><p className="ah-kicker">Build from trust</p><h2>Make every valuable introduction count.</h2></div><div><p>Create your affiliate account, choose how you want to refer, and follow every eligible earning from one workspace.</p><Link className="button button-primary" href="/sign-up">Create affiliate account</Link></div></div></section>
-
-    <SiteFooter />
-  </main>;
+        <section className="ah-final">
+          <div className="site-container">
+            <p className="ah-kicker">
+              Your next introduction could be the start
+            </p>
+            <h2>
+              Know someone who
+              <br />
+              needs Sure Imports?
+            </h2>
+            <p>
+              Give them a useful recommendation.
+              <br />
+              Give yourself a new way to earn.
+            </p>
+            <Link className="button button-primary" href="/sign-up">
+              Create your free affiliate account <Arrow />
+            </Link>
+            <a className="ah-final-terms" href="/affiliate-terms">
+              Read the affiliate terms
+            </a>
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
+  );
 }

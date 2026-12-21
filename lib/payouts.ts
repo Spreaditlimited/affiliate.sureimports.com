@@ -510,6 +510,7 @@ export async function requestPayout(affiliateId: number, currencyInput: string) 
       if (reserved.count !== conversions.length) {
         throw new Error('Balance changed while the payout was being requested. Try again.');
       }
+      await tx.$executeRaw`INSERT IGNORE INTO affiliate_commission_notice_items (eventKey,eventType,payoutId) VALUES (${'payout:'+payout.pidPayout},'PAYOUT_REQUESTED',${payout.id})`;
       return { pidPayout: payout.pidPayout, currency: payout.currency, amount: Number(payout.amount) };
     },
     {
