@@ -10,7 +10,6 @@ const more = [
   { slug: 'importation-affiliate-program-nigeria-earn-without-buying-stock', title: 'Start without buying stock', description: 'A practical first promotion, from choosing a customer problem to sharing your link.' },
   { slug: 'how-sure-imports-affiliate-tracking-and-attribution-work', title: 'How your referrals stay connected', description: 'The 30-day window, permanent ownership and what to check when a referral is missing.' },
   { slug: 'shipping-affiliate-program-nigeria-earn-with-ship-with-us', title: 'Earn from shipping referrals', description: 'Final billable weight, volume, eligible shipments and the customer information to prepare.' },
-  { slug: 'sure-imports-shipping-affiliate-api-integration-guide-businesses', title: 'Connect your business with the API', description: 'Create owned shipping requests, choose the right plan and handle retries safely.' },
   { slug: 'linescout-affiliate-program-machine-bulk-white-label-sourcing', title: 'Refer a LineScout sourcing project', description: 'Machine, bulk-product and white-label projects, with separate sourcing and shipping rewards.' },
 ];
 function Arrow() {

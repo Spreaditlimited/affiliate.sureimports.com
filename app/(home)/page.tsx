@@ -27,7 +27,7 @@ const faqs = [
   ],
   [
     "What happens after someone clicks my link?",
-    "The initial referral window lasts 30 days. A valid referral can become permanently connected when the customer creates or signs into an account. An existing owner is not replaced by a newer link. LineScout uses its dedicated referral link; API-created shipping requests have their own ownership records.",
+    "The initial referral window lasts 30 days. A valid referral can become permanently connected when the customer creates or signs into an account. An existing owner is not replaced by a newer link. LineScout uses its dedicated referral link.",
   ],
   [
     "Does every purchase qualify?",
@@ -43,7 +43,7 @@ const faqs = [
   ],
   [
     "Do I need a developer to start?",
-    "No. You can start with your personal referral link. A developer is needed only if your business wants to connect its website or app to the Ship with Us API.",
+    "No. Share your personal referral link with someone who needs our services. Your dashboard shows the referrals and eligible commissions connected to you.",
   ],
 ];
 function Arrow() {
@@ -277,62 +277,21 @@ export default function AffiliateLandingPage() {
           </div>
         </section>
 
-        <section
-          className="ah-partner"
-          id="partner-api"
-          aria-labelledby="partner-title"
-        >
+        <section className="ah-partner" id="businesses" aria-labelledby="partner-title">
           <div className="site-container ah-partner-layout">
             <div>
               <p className="ah-kicker">For businesses and platforms</p>
-              <h2 id="partner-title">
-                Make shipping part
-                <br />
-                of your own service.
-              </h2>
-              <p>
-                Already helping customers buy or move goods? Connect your
-                website or app to Ship with Us. Your business creates the
-                shipping request and retains its ownership.
-              </p>
+              <h2 id="partner-title">Your business.<br />Backed by Sure Imports.</h2>
+              <p>Want to sell our products or offer sourcing and shipping through your own business? Sure Imports Partners gives you a separate business account with agreed net pricing.</p>
               <div className="ah-actions">
-                <Link className="button button-primary" href="/sign-up">
-                  Join as a business <Arrow />
-                </Link>
-                <a
-                  className="ah-text-link"
-                  href="https://www.sureimports.com/blog/sure-imports-shipping-affiliate-api-integration-guide-businesses"
-                >
-                  Read the API guide <span aria-hidden="true">↗</span>
-                </a>
+                <a className="button button-primary" href="https://partner.sureimports.com/">Join as a business <Arrow /></a>
               </div>
             </div>
             <div className="ah-business-flow">
-              <div>
-                <span>01</span>
-                <p>
-                  <strong>Your platform</strong>Send your customer's shipping
-                  request securely.
-                </p>
-              </div>
-              <div>
-                <span>02</span>
-                <p>
-                  <strong>Sure Imports</strong>Manage the shipment and confirm
-                  the paid invoice.
-                </p>
-              </div>
-              <div>
-                <span>03</span>
-                <p>
-                  <strong>Your affiliate account</strong>Track the request and
-                  its eligible shipping commission.
-                </p>
-              </div>
-              <p>
-                Air and sea shipping · Unique request references · Recorded
-                ownership
-              </p>
+              <div><span>01</span><p><strong>You run your business</strong>Choose your selling prices and collect payment from your customers.</p></div>
+              <div><span>02</span><p><strong>We handle the China side</strong>Order products, arrange sourcing or ship goods to your business in Nigeria.</p></div>
+              <div><span>03</span><p><strong>You keep your margin</strong>Pay your agreed net price. Your profit stays with you, with no commission payout to request.</p></div>
+              <p>Buy from Chinese websites · Shipping only · Retail shop</p>
             </div>
           </div>
         </section>

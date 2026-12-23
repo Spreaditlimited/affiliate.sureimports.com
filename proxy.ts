@@ -10,6 +10,15 @@ const matchesRoute = (pathname: string, route: string) =>
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Retired affiliate developer links now belong to the separate partner platform.
+  if (pathname === '/dashboard/developers' || pathname.startsWith('/dashboard/developers/')) {
+    return NextResponse.redirect('https://partner.sureimports.com/', 307);
+  }
+  if (pathname === '/api/developer/quickstart') {
+    return NextResponse.redirect('https://partner.sureimports.com/docs', {
+      status: 307, headers: { 'Cache-Control': 'private, no-store' },
+    });
+  }
   const hasAffiliateSession = request.cookies.has('sure_affiliate_session');
   const isLocalDevelopment = process.env.NODE_ENV === 'development';
 
