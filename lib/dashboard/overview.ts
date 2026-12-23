@@ -1,5 +1,6 @@
 import { refundCommissionDeductions, refundDeductionsByConversion } from '@/lib/refunds/affiliate-balances';
 import 'server-only';
+import { getReferralMetrics } from './referral-metrics';
 import { prisma } from '@/lib/prisma';
 import { publicPayoutAccount } from '@/lib/payouts';
 
@@ -10,50 +11,46 @@ function safePage(page: number) {
 }
 
 export async function getDashboardOverview(affiliateId: number) {
-  const refundDeduction = await refundCommissionDeductions(affiliateId);
-  const [linkVisits, referrals, purchasingReferrals, conversions, available, pending, paid, recent, services, payoutAccounts] = await Promise.all([
-    // Imported LineScout customer claims are not website link visits.
-    prisma.affiliate_referrals.count({ where: { affiliateId, OR: [{ source: null }, { source: { not: 'LINESCOUT' } }] } }),
-    prisma.affiliate_referrals.count({ where: { affiliateId, customerReference: { not: null } } }),
-    prisma.affiliate_referrals.count({ where: { affiliateId, customerReference: { not: null }, conversions: { some: { status: { not: 'VOIDED' } } } } }),
-    prisma.affiliate_conversions.count({ where: { affiliateId, status: { not: 'VOIDED' } } }),
-    prisma.affiliate_conversions.groupBy({ by: ['commissionCurrency'], where: { affiliateId, status: 'AVAILABLE', payoutItem: null }, _sum: { commissionAmount: true } }),
-    prisma.affiliate_conversions.groupBy({ by: ['commissionCurrency'], where: { affiliateId, status: 'PENDING' }, _sum: { commissionAmount: true } }),
+  const [metrics, commissionRows, paid, payoutAccounts, refundDeduction, recent] = await Promise.all([
+    getReferralMetrics(affiliateId),
+    prisma.$queryRaw<Array<{ currency: string; status: string; amount: unknown; unreserved: unknown; entries: bigint }>>`
+      SELECT c.commissionCurrency AS currency, c.status, SUM(c.commissionAmount) AS amount,
+        SUM(CASE WHEN i.id IS NULL THEN c.commissionAmount ELSE 0 END) AS unreserved,
+        COUNT(*) AS entries
+      FROM affiliate_conversions c
+      LEFT JOIN affiliate_payout_items i ON i.conversionId = c.id
+      WHERE c.affiliateId = ${affiliateId}
+      GROUP BY c.commissionCurrency, c.status`,
     prisma.affiliate_payouts.groupBy({ by: ['currency'], where: { affiliateId, status: 'PAID' }, _sum: { amount: true } }),
-    prisma.affiliate_conversions.findMany({ where: { affiliateId }, include: { service: { select: { displayName: true } } }, orderBy: { createdAt: 'desc' }, take: 6 }),
-    prisma.affiliate_program_services.findMany({ where: { active: true }, include: { currencyRates: { where: { active: true }, orderBy: { currency: 'asc' } }, unitRates: { where: { active: true }, orderBy: [{ currency: 'asc' }, { billingUnit: 'asc' }] }, eventRules: { where: { active: true }, orderBy: { sortOrder: 'asc' } } }, orderBy: [{ sortOrder: 'asc' }, { displayName: 'asc' }] }),
     prisma.affiliate_payout_accounts.count({ where: { affiliateId, status: 'VERIFIED' } }),
+    refundCommissionDeductions(affiliateId),
+    prisma.affiliate_conversions.findMany({
+      where: { affiliateId },
+      select: { id: true, pidConversion: true, service: { select: { displayName: true } }, externalOrderReference: true, commissionCurrency: true, commissionAmount: true, status: true, createdAt: true },
+      orderBy: { createdAt: 'desc' }, take: 6,
+    }),
   ]);
-
-  const recentDeductions = await refundDeductionsByConversion(affiliateId, recent.map(item => item.id));
-  const amountFor = (rows: Array<{ commissionCurrency?: string; currency?: string; _sum: { commissionAmount?: unknown; amount?: unknown } }>, currency: string) => {
-    const row = rows.find((item) => (item.commissionCurrency ?? item.currency) === currency);
-    return Number(row?._sum.commissionAmount ?? row?._sum.amount ?? 0);
+  const deductions = await refundDeductionsByConversion(affiliateId, recent.map(item => item.id));
+  const balance = (currency: string) => {
+    const available = commissionRows.find(row => row.currency === currency && row.status === 'AVAILABLE');
+    const pending = commissionRows.find(row => row.currency === currency && row.status === 'PENDING');
+    return {
+      available: Math.max(0, Number(available?.unreserved || 0) - refundDeduction(currency)),
+      pending: Math.max(0, Number(pending?.amount || 0) - refundDeduction(currency, 'PENDING')),
+      paid: Number(paid.find(row => row.currency === currency)?._sum.amount || 0),
+    };
   };
-
   return {
-    linkVisits,
-    totalReferrals: referrals,
-    purchasingReferrals,
-    conversions,
-    conversionRate: referrals > 0 ? (purchasingReferrals / referrals) * 100 : 0,
-    payoutAccounts,
-    balances: {
-      NGN: { available: Math.max(0, amountFor(available, 'NGN') - refundDeduction('NGN')), pending: Math.max(0, amountFor(pending, 'NGN') - refundDeduction('NGN', 'PENDING')), paid: amountFor(paid, 'NGN') },
-      USD: { available: Math.max(0, amountFor(available, 'USD') - refundDeduction('USD')), pending: Math.max(0, amountFor(pending, 'USD') - refundDeduction('USD', 'PENDING')), paid: amountFor(paid, 'USD') },
-    },
-    recent: recent.map((item) => ({ id: item.pidConversion, service: item.service.displayName, reference: item.externalOrderReference, currency: item.commissionCurrency, commission: item.status === 'VOIDED' ? 0 : Math.max(0, Number(item.commissionAmount) - (recentDeductions.get(item.id) || 0)), status: item.status, date: item.createdAt })),
-    services: services.map((service) => ({ key: service.serviceKey, name: service.displayName, type: service.commissionType, percentageRate: service.percentageRate ? Number(service.percentageRate) : null, basis: service.eligibleAmountBasis, recurring: service.recurring, rates: service.currencyRates.map((rate) => ({ currency: rate.currency, fixedAmount: rate.fixedAmount ? Number(rate.fixedAmount) : null })), unitRates: service.unitRates.map((rate) => ({ currency: rate.currency, billingUnit: rate.billingUnit, unitRate: Number(rate.unitRate), destinationCountry: rate.destinationCountry, shippingMode: rate.shippingMode })), eventRules: service.eventRules.map((rule) => ({ key: rule.eventKey, name: rule.displayName, percentageRate: Number(rule.percentageRate || 0) })) })),
+    linkVisits: metrics.linkVisits, totalReferrals: metrics.total, purchasingReferrals: metrics.converted,
+    conversions: commissionRows.filter(row => row.status !== 'VOIDED').reduce((sum, row) => sum + Number(row.entries), 0),
+    conversionRate: metrics.total ? metrics.converted / metrics.total * 100 : 0,
+    payoutAccounts, balances: { NGN: balance('NGN'), USD: balance('USD') },
+    recent: recent.map(item => ({ id: item.pidConversion, service: item.service.displayName, reference: item.externalOrderReference, currency: item.commissionCurrency, commission: item.status === 'VOIDED' ? 0 : Math.max(0, Number(item.commissionAmount) - (deductions.get(item.id) || 0)), status: item.status, date: item.createdAt })),
   };
 }
 
 export async function getReferralData(affiliateId: number, requestedPage = 1) {
-  const [linkVisits, total, converted] = await Promise.all([
-    // Imported LineScout customer claims are not website link visits.
-    prisma.affiliate_referrals.count({ where: { affiliateId, OR: [{ source: null }, { source: { not: 'LINESCOUT' } }] } }),
-    prisma.affiliate_referrals.count({ where: { affiliateId, customerReference: { not: null } } }),
-    prisma.affiliate_referrals.count({ where: { affiliateId, customerReference: { not: null }, conversions: { some: { status: { not: 'VOIDED' } } } } }),
-  ]);
+  const { linkVisits, total, converted } = await getReferralMetrics(affiliateId);
   const page = Math.min(safePage(requestedPage), Math.max(1, Math.ceil(total / DASHBOARD_PAGE_SIZE)));
   const referrals = await prisma.affiliate_referrals.findMany({
     where: { affiliateId, customerReference: { not: null } },
@@ -112,8 +109,8 @@ export async function getEarningsData(affiliateId: number, requestedPage = 1) {
 }
 
 export async function getPayoutData(affiliateId: number, requestedPage = 1) {
-  const refundDeduction = await refundCommissionDeductions(affiliateId);
-  const [accounts, payoutCount, available] = await Promise.all([
+  const [refundDeduction, accounts, payoutCount, available] = await Promise.all([
+    refundCommissionDeductions(affiliateId),
     prisma.affiliate_payout_accounts.findMany({
       where: { affiliateId },
       select: { pidPayoutAccount: true, provider: true, currency: true, detailsCiphertext: true, status: true, isDefault: true, verifiedAt: true },
@@ -149,8 +146,8 @@ export async function getPayoutData(affiliateId: number, requestedPage = 1) {
 }
 
 export async function getDashboardNotifications(affiliateId: number) {
-  const refundDeduction = await refundCommissionDeductions(affiliateId);
-  const [available, pending, payoutAccounts, payouts] = await Promise.all([
+  const [refundDeduction, available, pending, payoutAccounts, payouts] = await Promise.all([
+    refundCommissionDeductions(affiliateId),
     prisma.affiliate_conversions.groupBy({
       by: ['commissionCurrency'],
       where: { affiliateId, status: 'AVAILABLE', payoutItem: null },

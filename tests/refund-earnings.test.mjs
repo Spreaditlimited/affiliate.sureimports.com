@@ -9,7 +9,7 @@ function loadOverview() {
   {commissionCurrency:'USD',status:'AVAILABLE',_sum:{commissionAmount:20}},
   {commissionCurrency:'USD',status:'PENDING',_sum:{commissionAmount:10}},
  ],count:async()=>1,findMany:async()=>[{id:1,pidConversion:'ONE',service:{displayName:'Procurement'},sourceEventKey:null,externalOrderReference:'procurement:ONE',paymentCurrency:'USD',grossAmount:100,commissionCurrency:'USD',commissionAmount:20,status:'AVAILABLE',createdAt:new Date(0)}]},affiliate_payouts:{groupBy:async()=>[{currency:'USD',_sum:{amount:16}}]}};
- const dependencies={'server-only':{},'@/lib/prisma':{prisma},'@/lib/payouts':{},'@/lib/refunds/affiliate-balances':{refundCommissionDeductions:async()=> (_currency,bucket='AVAILABLE')=>bucket==='PENDING'?2:4,refundDeductionsByConversion:async()=>new Map([[1,4]])}};
+ const dependencies={'./referral-metrics':{},'server-only':{},'@/lib/prisma':{prisma},'@/lib/payouts':{},'@/lib/refunds/affiliate-balances':{refundCommissionDeductions:async()=> (_currency,bucket='AVAILABLE')=>bucket==='PENDING'?2:4,refundDeductionsByConversion:async()=>new Map([[1,4]])}};
  new Function('exports','require',ts.transpileModule(fs.readFileSync(new URL('lib/dashboard/overview.ts',root),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(exports,name=>dependencies[name]);
  return exports;
 }

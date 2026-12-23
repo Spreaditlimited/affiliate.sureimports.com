@@ -5,7 +5,10 @@ import Script from 'next/script';
 import { CookieNotice } from '@/app/components/CookieNotice';
 import { ThemeProvider } from '@/app/components/ThemeProvider';
 import './globals.css';
+import '../design-system/tokens.css';
+import '../design-system/components.css';
 import ToastHost from '@/app/components/ToastHost';
+import { themeBootstrap, themeCanvas } from '@/lib/theme-bootstrap';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
 const gaMeasurementId =
@@ -53,7 +56,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: 'light dark',
+  colorScheme: 'light',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#fbf8f3' },
     { media: '(prefers-color-scheme: dark)', color: '#0f0f0f' },
@@ -66,8 +69,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
+    <html className="light" data-si-foundation="1" lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
+        <style dangerouslySetInnerHTML={{ __html: themeCanvas }} />
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
         <Script
           id="affiliate-google-consent-default"
           strategy="beforeInteractive"

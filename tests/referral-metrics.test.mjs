@@ -6,11 +6,14 @@ const root=new URL('../',import.meta.url);
 function overview({visits=5,referrals=2,purchasers=1,purchases=3}={}) {
   const calls=[];
   const db={
+    $queryRaw:async (query,...values)=>{ calls.push({sql:query.join('?'),values});return query.join('').includes('FROM affiliate_referrals')?[{visits,referrals,purchasers}]:[{currency:'NGN',status:'AVAILABLE',amount:0,unreserved:0,entries:purchases}]; },
     affiliate_referrals:{count:async args=>{calls.push(args);return args.where.conversions?purchasers:args.where.customerReference?referrals:visits;},findMany:async args=>{calls.push(args);return []; }},
     affiliate_conversions:{count:async()=>purchases,groupBy:async()=>[],findMany:async()=>[]},
     affiliate_payouts:{groupBy:async()=>[]},affiliate_program_services:{findMany:async()=>[]},affiliate_payout_accounts:{count:async()=>0},
   };
-  const deps={'server-only':{},'@/lib/prisma':{prisma:db},'@/lib/payouts':{},'@/lib/refunds/affiliate-balances':{refundCommissionDeductions:async()=>()=>0,refundDeductionsByConversion:async()=>new Map()}};
+  const metricExports={};
+  new Function('exports','require',ts.transpileModule(fs.readFileSync(new URL('lib/dashboard/referral-metrics.ts',root),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(metricExports,name=>name==='react'?{cache:fn=>fn}:name==='@/lib/prisma'?{prisma:db}:{});
+  const deps={'./referral-metrics':metricExports,'server-only':{},'@/lib/prisma':{prisma:db},'@/lib/payouts':{},'@/lib/refunds/affiliate-balances':{refundCommissionDeductions:async()=>()=>0,refundDeductionsByConversion:async()=>new Map()}};
   const exports={};
   new Function('exports','require',ts.transpileModule(fs.readFileSync(new URL('lib/dashboard/overview.ts',root),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(exports,name=>deps[name]);
   return {...exports,calls};
@@ -28,8 +31,9 @@ test('referral table and pagination exclude anonymous visits',async()=>{
   assert.equal(data.total,1);assert.equal(data.linkVisits,100);assert.equal(data.page,1);
   const list=api.calls.find(call=>call.take);
   assert.deepEqual(list.where,{affiliateId:31,customerReference:{not:null}});
-  assert.equal(api.calls.filter(call=>call.where.conversions)[0].where.customerReference.not,null);
-  assert.deepEqual(api.calls[0].where.OR,[{source:null},{source:{not:'LINESCOUT'}}]);
+  assert.deepEqual(api.calls.find(call=>call.sql).values,[31]);
+  assert.match(api.calls.find(call=>call.sql).sql,/r\.customerReference IS NOT NULL AND EXISTS/);
+  assert.match(api.calls.find(call=>call.sql).sql,/r\.source IS NULL OR r\.source <> 'LINESCOUT'/);
 });
 test('labels and CSV exports agree with the registered-customer boundary',()=>{
   const home=fs.readFileSync(new URL('app/(dashboard)/dashboard/page.tsx',root),'utf8');

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ThemeToggle } from '@/app/(home)/components/ThemeToggle';
+import NotificationsMenu from '@/components/dashboard/NotificationsMenu';
 import { SignOutButton } from '@/app/(auth)/components/AuthForms';
 
 import WorkspaceSearch from '@/components/dashboard/WorkspaceSearch';
@@ -12,7 +13,6 @@ import AccountTray from '@/components/dashboard/AccountTray';
 import { useNavigationTray } from '@/components/dashboard/useNavigationTray';
 
 type Affiliate = { profileImageUrl?: string | null; firstName: string; lastName: string; email: string; referralCode: string };
-type Notification = { id: string; title: string; message: string; href: string; tone: 'info' | 'success' | 'warning'; date: string };
 type IconName = 'home' | 'referrals' | 'earnings' | 'payouts' | 'resources' | 'settings' | 'menu' | 'close' | 'bell';
 const navigation: Array<{ label: string; href: string; icon: IconName }> = [
   { label: 'Overview', href: '/dashboard', icon: 'home' }, { label: 'Referrals', href: '/dashboard/referrals', icon: 'referrals' }, { label: 'Earnings', href: '/dashboard/earnings', icon: 'earnings' }, { label: 'Payouts', href: '/dashboard/payouts', icon: 'payouts' }, { label: 'Resources', href: '/dashboard/resources', icon: 'resources' }, { label: 'Settings', href: '/dashboard/settings', icon: 'settings' },
@@ -25,7 +25,7 @@ function Icon({ name }: { name: IconName }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true">{paths[name]}</svg>;
 }
 
-export function DashboardFrame({ affiliate, notifications, children }: { affiliate: Affiliate; notifications: Notification[]; children: React.ReactNode }) {
+export function DashboardFrame({ affiliate, children }: { affiliate: Affiliate; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -36,32 +36,31 @@ export function DashboardFrame({ affiliate, notifications, children }: { affilia
   function toggleSidebar() {
     setCollapsed((current) => { const next = !current; window.localStorage.setItem('affiliate-sidebar-collapsed', String(next)); return next; });
   }
-  return <div className={`affiliate-dashboard ${collapsed ? 'sidebar-collapsed' : ''}`}>
-    <button className={`dashboard-mobile-menu ${menuOpen ? 'is-open' : ''}`} onClick={() => setMenuOpen(!menuOpen)} aria-label="Open navigation" aria-expanded={menuOpen} aria-controls="affiliate-navigation"><Icon name="menu" /></button>
+  return <div className={`affiliate-dashboard dashboard-finish ${collapsed ? 'sidebar-collapsed' : ''}`}>
+    <a className="dashboard-skip-link" href="#affiliate-content">Skip to content</a>
+    <button type="button" className={`dashboard-mobile-menu ${menuOpen ? 'is-open' : ''}`} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="affiliate-navigation"><Icon name="menu" /></button>
     {menuOpen && <button className="dashboard-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
     <aside id="affiliate-navigation" role={menuOpen ? 'dialog' : undefined} aria-modal={menuOpen || undefined} className={`dashboard-sidebar ${menuOpen ? 'is-open' : ''}`} aria-label="Affiliate account navigation">
       <div className="dashboard-brand-row"><Link href="/dashboard" className="dashboard-brand"><Image className="logo logo-dark" src="/images/logo.png" width={200} height={32} style={{ width: 'auto' }} alt="Sure Imports" priority /><Image className="logo logo-light" src="/images/logo-white.png" width={200} height={32} style={{ width: 'auto' }} alt="Sure Imports" priority /><span>Affiliate</span></Link><button type="button" className="dashboard-navigation-close" aria-label="Close navigation" onClick={() => setMenuOpen(false)}><Icon name="close" /></button><button className="dashboard-collapse-button" type="button" onClick={toggleSidebar} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}><svg viewBox="0 0 24 24" aria-hidden="true" style={{transform:collapsed ? 'rotate(180deg)' : undefined}}><path d="m15 6-6 6 6 6" /></svg></button></div>
-      <nav aria-label="Affiliate dashboard"><p>Workspace</p>{navigation.slice(0, 5).map((item) => <Link key={item.href} href={item.href} className={pathname === item.href ? 'active' : ''} onClick={() => setMenuOpen(false)} aria-label={collapsed ? item.label : undefined} title={collapsed ? item.label : undefined}><Icon name={item.icon} /><span>{item.label}</span></Link>)}<p>Account</p>{navigation.slice(5).map((item) => <Link key={item.href} href={item.href} className={pathname === item.href ? 'active' : ''} onClick={() => setMenuOpen(false)} aria-label={collapsed ? item.label : undefined} title={collapsed ? item.label : undefined}><Icon name={item.icon} /><span>{item.label}</span></Link>)}</nav>
-      <details className="dashboard-sidebar-notifications"><summary><Icon name="bell" /><span>Notifications ({notifications.length})</span></summary><div>{notifications.length ? notifications.map(item => <Link href={item.href} key={item.id} onClick={() => setMenuOpen(false)}><strong>{item.title}</strong><small>{item.message}</small></Link>) : <p>You are all caught up.</p>}</div></details>
-      <div className="dashboard-sidebar-signout"><SignOutButton /></div>
-      <div className="dashboard-user"><span>{initials}</span><div><strong>{affiliate.firstName} {affiliate.lastName}</strong><small>{affiliate.email}</small></div></div>
+      <div className="dashboard-member"><span>{initials}</span><div><strong>{affiliate.firstName} {affiliate.lastName}</strong><small>Affiliate account</small></div></div>
+      <nav aria-label="Affiliate dashboard"><p>Workspace</p>{navigation.slice(0, 5).map((item) => <Link key={item.href} href={item.href} className={pathname === item.href ? 'active' : ''} aria-current={pathname === item.href ? 'page' : undefined} onClick={() => setMenuOpen(false)} aria-label={collapsed ? item.label : undefined} title={collapsed ? item.label : undefined}><Icon name={item.icon} /><span>{item.label}</span></Link>)}<p>Account</p>{navigation.slice(5).map((item) => <Link key={item.href} href={item.href} className={pathname === item.href ? 'active' : ''} aria-current={pathname === item.href ? 'page' : undefined} onClick={() => setMenuOpen(false)} aria-label={collapsed ? item.label : undefined} title={collapsed ? item.label : undefined}><Icon name={item.icon} /><span>{item.label}</span></Link>)}</nav>
+      <div className="dashboard-sidebar-bottom"><a href="https://www.sureimports.com/contact-us#contact-options" target="_blank" rel="noopener noreferrer">Contact our team <span aria-hidden="true">↗</span></a><div className="dashboard-sidebar-signout"><SignOutButton /></div><p>Your recommendations.<br />Our sourcing and shipping.</p></div>
     </aside>
     <div className="dashboard-workspace">
       <header className="dashboard-topbar">
+        <div className="dashboard-breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>{navigation.find(item => item.href === pathname)?.label || 'Overview'}</strong></div>
         <WorkspaceSearch items={navigation} onNavigate={(href) => router.push(href)} />
         <div className="dashboard-top-actions">
+          <NotificationsMenu />
           <ThemeToggle />
           <Link className="dashboard-settings-shortcut" href="/dashboard/settings" aria-label="Profile and settings"><Icon name="settings" /></Link>
           <AccountTray name={affiliate.firstName + ' ' + affiliate.lastName} email={affiliate.email} image={affiliate.profileImageUrl}>
             <Link href="/dashboard/settings"><Icon name="settings" />Profile and settings</Link>
-            <details className="dashboard-account-notifications"><summary>Notifications ({notifications.length})</summary>
-              {notifications.length ? notifications.map((item) => <Link key={item.id} href={item.href}><strong>{item.title}</strong><small>{item.message}</small></Link>) : <p>You are all caught up.</p>}
-            </details>
             <SignOutButton />
           </AccountTray>
         </div>
       </header>
-      <main className="dashboard-content">{children}</main>
+      <main id="affiliate-content" tabIndex={-1} className="dashboard-content">{children}</main>
     </div>
   </div>;
 }
