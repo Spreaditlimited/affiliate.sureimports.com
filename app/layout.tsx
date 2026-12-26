@@ -1,3 +1,4 @@
+import EcosystemSupportLauncher from '@/components/support/EcosystemSupportLauncher';
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { GoogleAnalytics } from '@next/third-parties/google';
@@ -97,7 +98,7 @@ export default function RootLayout({
       </head>
       <body className={inter.className}>
         <ThemeProvider>
-        <Script src="https://www.sureimports.com/whatsapp-tracking.js" strategy="afterInteractive" />{children}</ThemeProvider>
+        <Script src="https://www.sureimports.com/whatsapp-tracking.js" strategy="afterInteractive" />{children}<EcosystemSupportLauncher /></ThemeProvider>
         <CookieNotice />
         <ToastHost />
         <GoogleAnalytics gaId={gaMeasurementId} />
