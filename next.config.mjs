@@ -20,7 +20,7 @@ const nextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
           {
             key: 'Content-Security-Policy',
-            value: `default-src 'self'; ${scriptPolicy}; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: https://res.cloudinary.com https://www.gstatic.com/recaptcha/; font-src 'self'; connect-src 'self' https://accounts.google.com/gsi/ https://www.google.com/recaptcha/ https://www.sureimports.com/api/marketing/whatsapp-click; frame-src https://www.google.com/recaptcha/ https://accounts.google.com/gsi/; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`,
+            value: `default-src 'self'; ${scriptPolicy}; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: https://res.cloudinary.com https://www.gstatic.com/recaptcha/; font-src 'self'; media-src 'self' https://res.cloudinary.com; connect-src 'self' https://accounts.google.com/gsi/ https://www.google.com/recaptcha/ https://www.sureimports.com/api/marketing/whatsapp-click; frame-src https://www.google.com/recaptcha/ https://accounts.google.com/gsi/; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`,
           },
         ],
       },
