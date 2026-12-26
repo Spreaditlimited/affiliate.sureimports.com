@@ -1,3 +1,4 @@
+import { sessionCookieLifetime } from './session-policy.mjs';
 import 'server-only';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
@@ -5,7 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { decryptPrivateValue, randomToken, secureFingerprint } from '@/lib/security/crypto';
 import { SESSION_COOKIE, SESSION_DAYS } from './config';
 
-export async function createSession(affiliateId: number, ipHash?: string, userAgentHash?: string) {
+export async function createSession(affiliateId: number, ipHash?: string, userAgentHash?: string, rememberMe = false) {
   const token = randomToken();
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86_400_000);
   await prisma.affiliate_sessions.create({ data: {
@@ -13,7 +14,7 @@ export async function createSession(affiliateId: number, ipHash?: string, userAg
     tokenHash: secureFingerprint(token, 'affiliate-session-v1'), expiresAt, ipHash, userAgentHash,
   } });
   const jar = await cookies();
-  jar.set(SESSION_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', expires: expiresAt });
+  jar.set(SESSION_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', ...sessionCookieLifetime(rememberMe) });
 }
 
 export async function revokeSession() {

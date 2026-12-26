@@ -1,3 +1,4 @@
+import SocialSettingsCard from '@/components/apple/SocialSettingsCard';
 import { currentAffiliate, listAffiliateSessions } from '@/lib/auth/session';
 import { PageHeader } from '../components/PageHeader';
 import { AccountSettings } from './AccountSettings';
@@ -25,7 +26,7 @@ export default async function SettingsPage() {
     country: affiliate.country,
     referralCode: affiliate.referralCode,
   };
-  return <><PageHeader eyebrow="Account" title="Settings" description="Manage your affiliate identity, password, and signed-in devices." /><AccountSettings profile={profile} sessions={sessions.map((session) => ({
+  return <><PageHeader eyebrow="Account" title="Settings" description="Manage your affiliate identity, password, and signed-in devices." /><SocialSettingsCard /><AccountSettings profile={profile} sessions={sessions.map((session) => ({
     pidSession: session.pidSession,
     current: session.current,
     createdLabel: `${sessionDate.format(session.createdAt)} UTC`,

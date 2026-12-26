@@ -1,35 +1,4 @@
-import Image from 'next/image';
-import Link from 'next/link';
-
-export function AuthShell({ eyebrow, title, description, children }: { eyebrow: string; title: string; description: string; children: React.ReactNode }) {
-  return <main className="auth-page">
-    <section className="auth-story">
-      <div className="auth-story-media"><Image src="/images/hero-background-1.png" alt="A Chinese city connecting heritage with global commerce" fill sizes="50vw" priority /></div>
-      <div className="auth-story-shade" />
-      <Link href="/" className="auth-brand" aria-label="Sure Imports Affiliate home">
-        <Image className="logo logo-dark" src="/images/logo.png" width={200} height={32} style={{ width: 'auto' }} alt="Sure Imports" priority />
-        <Image className="logo logo-light" src="/images/logo-white.png" width={200} height={32} style={{ width: 'auto' }} alt="Sure Imports" priority />
-        <span>Affiliate</span>
-      </Link>
-      <div className="auth-story-copy">
-        <p className="section-kicker">Sure Imports Affiliate</p>
-        <h2>Turn trust into<br /><span>lasting income.</span></h2>
-        <p>Recommend services people already need. Track every eligible referral and earn in the currency your customer paid.</p>
-      </div>
-      <div className="auth-story-proof"><span>Transparent tracking</span><i /><span>Paystack in Nigeria</span><i /><span>PayPal globally</span></div>
-    </section>
-    <section className="auth-workspace">
-      <div className="auth-card-wrap">
-      <div className="auth-form-identity">
-        <Link href="/" className="auth-mobile-brand" aria-label="Sure Imports Affiliate home">
-          <Image className="logo logo-dark" src="/images/logo.png" width={200} height={32} style={{ width: 'auto' }} alt="Sure Imports" priority />
-          <Image className="logo logo-light" src="/images/logo-white.png" width={200} height={32} style={{ width: 'auto' }} alt="Sure Imports" priority />
-        </Link>
-      </div>
-        <div className="auth-heading"><p className="section-kicker">{eyebrow}</p><h1>{title}</h1><p>{description}</p></div>
-        {children}
-      <p className="auth-legal">This site is protected by reCAPTCHA and the Google <Link href="https://policies.google.com/privacy">Privacy Policy</Link> and <Link href="https://policies.google.com/terms">Terms of Service</Link> apply.</p>
-      </div>
-    </section>
-  </main>;
-}
+import AuthFrame from '@/components/auth-ui/AuthFrame';
+import AuthHeading from '@/components/auth-ui/AuthHeading';
+import styles from '@/components/auth-ui/AuthUI.module.css';
+export function AuthShell({title,description,children}:{eyebrow:string;title:string;description:string;children:React.ReactNode}){return <AuthFrame>{title ? <AuthHeading title={title} description={description}/> : null}{children}<p className={styles.legal}>Protected by reCAPTCHA. Google’s <a href="https://policies.google.com/privacy">Privacy Policy</a> and <a href="https://policies.google.com/terms">Terms of Service</a> apply.</p></AuthFrame>;}

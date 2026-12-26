@@ -9,15 +9,19 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "audit:database": "node scripts/audit-affiliate-database.mjs",
-    "check:production-config": "node scripts/validate-production-env.mjs --force"
+    "check:production-config": "node scripts/validate-production-env.mjs --force",
+    "test:social-auth": "node --test tests/social-auth.test.mjs tests/auth-session-cookies.test.mjs tests/social-adapter.test.mjs",
+    "design:check": "node scripts/design-system/check.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.3.4",
     "@prisma/client": "6.12.0",
     "cloudinary": "^2.11.0",
+    "jose": "^6.2.12",
     "next": "16.3.4",
     "next-themes": "^0.4.6",
     "nodemailer": "^10.0.1",
+    "openid-client": "^6.8.8",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "sonner": "^2.0.8",

@@ -9,7 +9,7 @@ import { decryptPrivateValue, secureFingerprint } from '@/lib/security/crypto';
 import { verifyRecaptcha } from '@/lib/security/recaptcha';
 import { sendAffiliateNotification } from '@/lib/email/affiliate-notifications';
 
-const schema = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(128), recaptchaToken: z.string().min(20).max(4096).optional() });
+const schema = z.object({ rememberMe: z.boolean().optional(), email: z.string().email().max(254), password: z.string().min(1).max(128), recaptchaToken: z.string().min(20).max(4096).optional() });
 
 export async function POST(request: NextRequest) {
   if (!isTrustedRequest(request)) return noStoreJson({ message: 'Request could not be verified.' }, 403);
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   if (affiliate.status !== 'ACTIVE') return noStoreJson({ message: 'This account is not currently available. Please contact support.' }, 403);
 
   const knownDevice = affiliate.sessions.length > 0;
-  await createSession(affiliate.id, ipHash, userAgentHash);
+  await createSession(affiliate.id, ipHash, userAgentHash, parsed.data.rememberMe === true);
   after(async () => {
     await Promise.all([
       clearRateLimit(ip, 'sign-in'),

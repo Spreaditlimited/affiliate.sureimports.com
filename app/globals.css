@@ -902,3 +902,6 @@ html.dark .auth-page { --background:225 11% 7%;--foreground:228 24% 96%;--card:2
 .dashboard-sidebar-notifications a { display:grid; gap:8px; padding:10px 0; }
 .dashboard-sidebar-notifications small { color:hsl(var(--muted-foreground)); line-height:1.5; }
 @media(min-width:1024px) { .sidebar-collapsed .dashboard-sidebar-notifications summary { justify-content:center; } .sidebar-collapsed .dashboard-sidebar-notifications summary span { display:none; } .sidebar-collapsed .dashboard-sidebar-notifications > div { position:absolute; bottom:0; left:78px; width:280px; } }
+
+.auth-page .auth-form :is(input:not([type='checkbox']):not([type='radio']),select,textarea) { border: 1px solid color-mix(in srgb,hsl(var(--foreground)) 28%,hsl(var(--card))); border-radius: 8px; background: hsl(var(--card)); min-height: 50px; }
+.auth-page .auth-form :is(input,select,textarea):focus-visible { border-color: var(--indigo); outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb,var(--indigo) 16%,transparent); }

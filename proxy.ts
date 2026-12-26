@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const PUBLIC_FILE = /\.[a-zA-Z0-9]+$/;
-const PUBLIC_PAGES = ['/', '/affiliate-terms'];
+const PUBLIC_PAGES = ['/', '/affiliate-terms', '/complete-social', '/connect-social'];
 const AUTH_PAGES = ['/sign-in', '/sign-up', '/forgot-password', '/verify-email', '/reset-password'];
 const AFFILIATE_API_PREFIXES = ['/api/account', '/api/exports', '/api/payout-accounts', '/api/payouts'];
 

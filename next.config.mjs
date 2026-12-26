@@ -1,6 +1,6 @@
 const scriptPolicy = process.env.NODE_ENV === 'development'
-  ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.sureimports.com/whatsapp-tracking.js"
-  : "script-src 'self' 'unsafe-inline' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.sureimports.com/whatsapp-tracking.js";
+  ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.sureimports.com/whatsapp-tracking.js https://accounts.google.com/gsi/client"
+  : "script-src 'self' 'unsafe-inline' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.sureimports.com/whatsapp-tracking.js https://accounts.google.com/gsi/client";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -20,7 +20,7 @@ const nextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
           {
             key: 'Content-Security-Policy',
-            value: `default-src 'self'; ${scriptPolicy}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://res.cloudinary.com https://www.gstatic.com/recaptcha/; font-src 'self'; connect-src 'self' https://www.google.com/recaptcha/ https://www.sureimports.com/api/marketing/whatsapp-click; frame-src https://www.google.com/recaptcha/; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`,
+            value: `default-src 'self'; ${scriptPolicy}; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: https://res.cloudinary.com https://www.gstatic.com/recaptcha/; font-src 'self'; connect-src 'self' https://accounts.google.com/gsi/ https://www.google.com/recaptcha/ https://www.sureimports.com/api/marketing/whatsapp-click; frame-src https://www.google.com/recaptcha/ https://accounts.google.com/gsi/; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`,
           },
         ],
       },

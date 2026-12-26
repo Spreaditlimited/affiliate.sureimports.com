@@ -1,4 +1,7 @@
 'use client';
+import AuthSignIn from '@/components/auth-ui/AuthSignIn';
+import AuthDivider from '@/components/auth-ui/AuthDivider';
+import SocialButtons from '@/components/apple/SocialButtons';
 
 import Link from 'next/link';
 import { FormEvent, useEffect, useRef, useState } from 'react';
@@ -10,9 +13,13 @@ import { PasswordInput } from '@/app/components/PasswordInput';
 type Notice = { tone: 'error' | 'success'; text: string } | null;
 
 async function submit(endpoint: string, payload: unknown) {
-  const response = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
-  const data = await response.json().catch(() => ({ message: 'Something went wrong. Please try again.' }));
-  return { ok: response.ok, data };
+  try {
+    const response = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+    const data = await response.json().catch(() => ({ message: 'Something went wrong. Please try again.' }));
+    return { ok: response.ok, data };
+  } catch {
+    return { ok: false, data: { message: 'Unable to connect. Check your connection and try again.' } };
+  }
 }
 
 function NoticeBox({ notice }: { notice: Notice }) {
@@ -37,16 +44,16 @@ export function SignUpForm() {
     setNotice({ tone: result.ok ? 'success' : 'error', text: result.data.message }); setLoading(false);
     if (result.ok) formElement.reset();
   }
-  return <form className="auth-form" onSubmit={onSubmit}>
+  return <><SocialButtons /><AuthDivider /><form className="auth-form" onSubmit={onSubmit}>
     <div className="form-grid"><label>First name<input name="firstName" autoComplete="given-name" minLength={2} maxLength={60} required /></label><label>Last name<input name="lastName" autoComplete="family-name" minLength={2} maxLength={60} required /></label></div>
     <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
     <div className="form-grid"><label>Phone number<input name="phone" type="tel" autoComplete="tel" placeholder="+234 800 000 0000" required /></label><label>Country<CountrySelect /></label></div>
     <label>Password<PasswordInput name="password" autoComplete="new-password" minLength={10} required /><small>10+ characters, including uppercase, lowercase, and a number.</small></label>
     <label>Confirm password<PasswordInput name="confirmPassword" autoComplete="new-password" minLength={10} required /></label>
     <label className="checkbox-field"><input name="acceptedTerms" type="checkbox" required /><span>I agree to the <Link href="/affiliate-terms" target="_blank">Affiliate Program Terms</Link> and <Link href="https://www.sureimports.com/privacy-policy">Privacy Policy</Link>.</span></label>
-    <NoticeBox notice={notice} /><button className="button auth-submit" disabled={loading}>{loading ? 'Creating account…' : 'Create affiliate account'}</button>
+    <NoticeBox notice={notice} /><button type="submit" className="button auth-submit" disabled={loading}>{loading ? 'Creating account…' : 'Create affiliate account'}</button>
     <p className="auth-switch">Already have an account? <Link href="/sign-in">Sign in</Link></p>
-  </form>;
+  </form></>;
 }
 
 export function SignInForm() {
@@ -55,16 +62,11 @@ export function SignInForm() {
     event.preventDefault(); setLoading(true); setNotice(null); const form = new FormData(event.currentTarget);
     let recaptchaToken: string | undefined;
     try { recaptchaToken = await captcha('affiliate_signin'); } catch { setNotice({ tone: 'error', text: 'Security verification could not load. Please refresh and try again.' }); setLoading(false); return; }
-    const result = await submit('/api/auth/sign-in', { email: form.get('email'), password: form.get('password'), recaptchaToken });
-    if (result.ok) { router.replace('/dashboard'); return; }
+    const result = await submit('/api/auth/sign-in', { email: form.get('email'), password: form.get('password'), rememberMe: form.get('rememberMe') === 'on', recaptchaToken });
+    if (result.ok) { router.replace(new URLSearchParams(window.location.search).get('next') === '/connect-social' ? '/connect-social' : '/dashboard'); return; }
     setNotice({ tone: 'error', text: result.data.message }); setLoading(false);
   }
-  return <form className="auth-form" onSubmit={onSubmit}>
-    <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
-    <label><span className="label-row">Password <Link href="/forgot-password">Forgot password?</Link></span><PasswordInput name="password" autoComplete="current-password" required /></label>
-    <NoticeBox notice={notice} /><button className="button auth-submit" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
-    <p className="auth-switch">New to the program? <Link href="/sign-up">Create an account</Link></p>
-  </form>;
+  return <AuthSignIn description="Sign in to track your referrals, commissions, and payouts." onSubmit={onSubmit} busy={loading} error={notice?.tone === 'error' ? notice.text : undefined} forgotHref="/forgot-password" signupHref="/sign-up" />;
 }
 
 export function EmailRequestForm({ mode }: { mode: 'forgot' | 'verify' }) {
@@ -77,7 +79,7 @@ export function EmailRequestForm({ mode }: { mode: 'forgot' | 'verify' }) {
     const result = await submit(endpoint, { email: form.get('email'), recaptchaToken });
     setNotice({ tone: result.ok ? 'success' : 'error', text: result.data.message }); setLoading(false);
   }
-  return <form className="auth-form" onSubmit={onSubmit}><label>Email address<input name="email" type="email" autoComplete="email" required /></label><NoticeBox notice={notice} /><button className="button auth-submit" disabled={loading}>{loading ? 'Sending…' : mode === 'forgot' ? 'Send reset link' : 'Send verification email'}</button><p className="auth-switch"><Link href="/sign-in">Return to sign in</Link></p></form>;
+  return <form className="auth-form" onSubmit={onSubmit}><label>Email address<input name="email" type="email" autoComplete="email" required /></label><NoticeBox notice={notice} /><button type="submit" className="button auth-submit" disabled={loading}>{loading ? 'Sending…' : mode === 'forgot' ? 'Send reset link' : 'Send verification email'}</button><p className="auth-switch"><Link href="/sign-in">Return to sign in</Link></p></form>;
 }
 
 export function VerifyEmailForm({ token }: { token: string }) {
@@ -95,7 +97,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
     const result = await submit('/api/auth/reset-password', { token, password: form.get('password'), recaptchaToken }); setNotice({ tone: result.ok ? 'success' : 'error', text: result.data.message }); setDone(result.ok); setLoading(false);
   }
   if (done) return <div className="auth-form"><NoticeBox notice={notice} /><Link className="button auth-submit" href="/sign-in">Sign in with new password</Link></div>;
-  return <form className="auth-form" onSubmit={onSubmit}><label>New password<PasswordInput name="password" autoComplete="new-password" minLength={10} required /><small>10+ characters, including uppercase, lowercase, and a number.</small></label><label>Confirm new password<PasswordInput name="confirmPassword" autoComplete="new-password" minLength={10} required /></label><NoticeBox notice={notice} /><button className="button auth-submit" disabled={loading}>{loading ? 'Updating…' : 'Update password'}</button></form>;
+  return <form className="auth-form" onSubmit={onSubmit}><label>New password<PasswordInput name="password" autoComplete="new-password" minLength={10} required /><small>10+ characters, including uppercase, lowercase, and a number.</small></label><label>Confirm new password<PasswordInput name="confirmPassword" autoComplete="new-password" minLength={10} required /></label><NoticeBox notice={notice} /><button type="submit" className="button auth-submit" disabled={loading}>{loading ? 'Updating…' : 'Update password'}</button></form>;
 }
 
 export function SignOutButton() {
